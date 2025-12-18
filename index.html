@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎲 抽签统计工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #00ff88;
+        }
+
+        textarea {
+            width: 100%;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            color: #fff;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #00ff88;
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        #output {
+            background: rgba(0, 0, 0, 0.4);
+            color: #00ff88;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 20px 0;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00aa55, #00ff88);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #aa3333, #ff5555);
+            color: #fff;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #3366aa, #5588ff);
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #aa6600, #ffaa00);
+            color: #000;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #555, #888);
+            color: #fff;
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #6633aa, #9966ff);
+            color: #fff;
+        }
+
+        .tips {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid #00ff88;
+            padding: 12px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 12px;
+        }
+
+        .tips p {
+            margin: 3px 0;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .tips strong {
+            color: #00ff88;
+        }
+
+        .rules {
+            background: rgba(255, 200, 0, 0.1);
+            border-left: 4px solid #ffcc00;
+            padding: 12px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 15px;
+        }
+
+        .rules p {
+            margin: 3px 0;
+            font-size: 11px;
+            color: #ccc;
+        }
+
+        .rules strong {
+            color: #ffcc00;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .history-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .memo-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-title,
+        .memo-title {
+            font-size: 1.2em;
+            color: #ffcc00;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .memo-title {
+            color: #9966ff;
+        }
+
+        .history-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-card .label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 3px;
+        }
+
+        .stat-card .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .history-list {
+            max-height: 250px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .memo-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .history-item .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .history-item .time {
+            color: #888;
+        }
+
+        .history-item .banker {
+            color: #ffcc00;
+        }
+
+        .history-item .result {
+            font-weight: bold;
+        }
+
+        .history-item .result.win {
+            color: #00ff88;
+        }
+
+        .history-item .result.lose {
+            color: #ff5555;
+        }
+
+        .history-item .detail {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            white-space: pre-wrap;
+            color: #aaa;
+        }
+
+        .history-item.expanded .detail {
+            display: block;
+        }
+
+        .history-item .delete-btn {
+            font-size: 11px;
+            padding: 3px 8px;
+            background: rgba(170, 51, 51, 0.6);
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .history-item .delete-btn:hover {
+            background: rgba(255, 51, 51, 0.8);
+        }
+
+        .memo-item {
+            background: rgba(100, 50, 150, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .memo-item .content {
+            flex: 1;
+            color: #ccc;
+        }
+
+        .memo-item .time {
+            color: #888;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .memo-item .del {
+            color: #ff5555;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .memo-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .memo-input input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .memo-input input:focus {
+            border-color: #9966ff;
+        }
+
+        .memo-input button {
+            padding: 8px 15px;
+            background: #9966ff;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .small-btn {
+            font-size: 11px;
+            padding: 5px 10px;
+            background: rgba(100, 100, 100, 0.5);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .small-btn:hover {
+            background: rgba(150, 150, 150, 0.5);
+        }
+
+        .small-btn.danger {
+            background: rgba(170, 51, 51, 0.5);
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: row;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            textarea {
+                height: 250px;
+            }
+
+            .history-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #00aa55;
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎲 抽签统计工具</h1>
+        <p class="subtitle">把接龙消息粘贴进来，一键统计并自动保存</p>
+        <div class="tips">
+            <p>💡 <strong>使用方法：</strong>复制微信群里的接龙消息，粘贴到左边，点击「统计并保存」</p>
+            <p>👑 <strong>庄家规则：</strong>第一个有数字的人自动成为庄家</p>
+        </div>
+        <div class="rules">
+            <p><strong>📋 游戏规则：</strong> 牛牛0点(3倍) > 9点 > 8点 > 7点(2倍) > 6点...1点(1倍)</p>
+            <p>⭐ 特殊：100=最大牛牛 | 101=最大2点 | 102=最大3点 | 点数相同比十位 | 数字相同庄赢 | 没有对子</p>
+        </div>
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">📥 粘贴接龙消息</div>
+                <textarea id="input" placeholder="在这里粘贴接龙消息..."></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="calculateAndSave()">▶ 统计并保存</button>
+                <button class="btn btn-info" onclick="copyResult()">📋 复制结果</button>
+                <button class="btn btn-warning" onclick="mergeName()">🔗 合并名字</button>
+                <button class="btn btn-secondary" onclick="editPlayerScore()">✏️ 改战绩</button>
+                <button class="btn btn-purple" onclick="addMemoPrompt()">📝 添备注</button>
+                <button class="btn btn-danger" onclick="clearAll()">🗑️ 清空</button>
+            </div>
+            <div class="panel">
+                <div class="panel-title">📊 统计结果</div>
+                <textarea id="output" readonly placeholder="统计结果将显示在这里..."></textarea>
+            </div>
+        </div>
+        <div class="bottom-grid">
+            <div class="history-panel">
+                <div class="history-title">
+                    <span>📜 历史战绩（点击查看详情）</span>
+                    <button class="small-btn danger" onclick="clearHistory()">清空历史</button>
+                </div>
+                <div class="history-stats">
+                    <div class="stat-card">
+                        <div class="label">总局数</div>
+                        <div class="value" id="totalGames">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">庄家总赢</div>
+                        <div class="value" id="totalWin">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">庄家总输</div>
+                        <div class="value" id="totalLose">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">庄家净盈亏</div>
+                        <div class="value" id="totalNet">0</div>
+                    </div>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div style="text-align: center; color: #666; padding: 20px;">暂无历史记录</div>
+                </div>
+            </div>
+            <div class="memo-panel">
+                <div class="memo-title">
+                    <span>📝 备忘录</span>
+                    <button class="small-btn danger" onclick="clearMemo()">清空</button>
+                </div>
+                <div class="memo-list" id="memoList">
+                    <div style="text-align: center; color: #666; padding: 20px;">暂无备忘</div>
+                </div>
+                <div class="memo-input">
+                    <input type="text" id="memoInput" placeholder="输入备注内容..."
+                        onkeypress="if(event.keyCode==13)addMemo()">
+                    <button onclick="addMemo()">添加</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast">✅ 操作成功！</div>
+
+    <script>
+        var lastSavedInput = '';
+
+        function calculatePoint(number) {
+            if (number < 1 || number > 102) return { point: 0, type: '无效', multiplier: 1, rank: -1, tens: 0 };
+            if (number === 100) return { point: 0, type: '牛牛(100)', multiplier: 3, rank: 50, tens: 100 };
+            if (number === 101) return { point: 2, type: '特殊2点', multiplier: 1, rank: 2, tens: 99 };
+            if (number === 102) return { point: 3, type: '特殊3点', multiplier: 1, rank: 3, tens: 99 };
+            var tens = Math.floor(number / 10), ones = number % 10, point = (tens + ones) % 10;
+            // 移除对子判定，对子也按正常点数计算
+            if (point === 0) return { point: 0, type: '牛牛', multiplier: 3, rank: 50, tens: tens };
+            if (point === 7 || point === 8 || point === 9) return { point: point, type: point + '点', multiplier: 2, rank: point, tens: tens };
+            return { point: point, type: point + '点', multiplier: 1, rank: point, tens: tens };
+        }
+
+        function compareCards(num1, num2) {
+            if (num1 === num2) return 1;
+            var info1 = calculatePoint(num1), info2 = calculatePoint(num2);
+            if (info1.rank !== info2.rank) return info1.rank - info2.rank;
+            if (info1.tens !== info2.tens) return info1.tens - info2.tens;
+            return 1;
+        }
+
+        function parseJielong(text) {
+            var players = [], lines = text.trim().split('\n');
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i].trim();
+                if (!line || line.indexOf('接龙') >= 0 || line.indexOf('同上') >= 0 || line.indexOf('例') >= 0) continue;
+                line = line.replace(/^\d+[\.\。、\s]+/, '').trim();
+                if (!line) continue;
+                var name = null, number = null, match = line.match(/^(.+?)\s+(\d{1,3})$/);
+                if (match) { name = match[1].trim(); var num = parseInt(match[2]); if (num >= 1 && num <= 102) number = num; }
+                if (name === null) { match = line.match(/^(.+?)(\d{1,3})$/); if (match) { name = match[1].trim(); var num = parseInt(match[2]); if (num >= 1 && num <= 102 && name) number = num; } }
+                if (name === null) { name = line; number = null; }
+                if (name && number !== null) { players.push({ name: name, number: number }); }
+            }
+            return players;
+        }
+
+        function getPlayerStats() { var data = localStorage.getItem('playerStats'); return data ? JSON.parse(data) : {}; }
+        function savePlayerStats(stats) { localStorage.setItem('playerStats', JSON.stringify(stats)); }
+        function getHistory() { var data = localStorage.getItem('lotteryHistory'); return data ? JSON.parse(data) : []; }
+        function saveHistory(history) { localStorage.setItem('lotteryHistory', JSON.stringify(history)); }
+        function getMemo() { var data = localStorage.getItem('lotteryMemo'); return data ? JSON.parse(data) : []; }
+        function saveMemo(memo) { localStorage.setItem('lotteryMemo', JSON.stringify(memo)); }
+
+        function addLog(content) {
+            var memo = getMemo();
+            memo.unshift({ content: content, time: new Date().toLocaleString('zh-CN') });
+            saveMemo(memo);
+            updateMemoDisplay();
+        }
+
+        function addMemo() {
+            var input = document.getElementById('memoInput');
+            var content = input.value.trim();
+            if (!content) return;
+            addLog(content);
+            input.value = '';
+            showToast('✅ 备注已添加');
+        }
+
+        function addMemoPrompt() {
+            var content = prompt('请输入备注内容：');
+            if (content && content.trim()) {
+                addLog(content.trim());
+                showToast('✅ 备注已添加');
+            }
+        }
+
+        function deleteMemo(index) {
+            var memo = getMemo();
+            if (index >= 0 && index < memo.length) {
+                memo.splice(index, 1);
+                saveMemo(memo);
+                updateMemoDisplay();
+            }
+        }
+
+        function clearMemo() {
+            if (confirm('确定要清空所有备忘录吗？')) {
+                localStorage.removeItem('lotteryMemo');
+                updateMemoDisplay();
+                showToast('🗑️ 备忘录已清空');
+            }
+        }
+
+        function updateMemoDisplay() {
+            var memo = getMemo();
+            var listEl = document.getElementById('memoList');
+            if (memo.length === 0) {
+                listEl.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">暂无备忘</div>';
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < memo.length; i++) {
+                html += '<div class="memo-item"><div class="content">' + memo[i].content + '<div class="time">' + memo[i].time + '</div></div><span class="del" onclick="deleteMemo(' + i + ')">×</span></div>';
+            }
+            listEl.innerHTML = html;
+        }
+
+        function mergeName() {
+            var playerStats = getPlayerStats();
+            var names = Object.keys(playerStats);
+            if (names.length < 2) { alert('至少需要2个玩家才能合并！'); return; }
+            var nameList = names.map(function (n, i) { return (i + 1) + '. ' + n + ' (' + (playerStats[n] >= 0 ? '+' : '') + playerStats[n] + '倍)'; }).join('\n');
+            var oldName = prompt('📋 当前玩家列表：\n' + nameList + '\n\n请输入要合并的【旧名字】：');
+            if (!oldName || !oldName.trim()) return;
+            oldName = oldName.trim();
+            if (!playerStats.hasOwnProperty(oldName)) { alert('❌ 找不到玩家：' + oldName); return; }
+            var newName = prompt('请输入要合并到的【新名字】：');
+            if (!newName || !newName.trim()) return;
+            newName = newName.trim();
+            if (oldName === newName) { alert('❌ 新旧名字不能相同！'); return; }
+            var oldScore = playerStats[oldName] || 0, newScore = playerStats[newName] || 0;
+            if (!confirm('确认合并？\n\n' + oldName + ' → ' + newName + '\n合并后累计：' + (newScore + oldScore >= 0 ? '+' : '') + (newScore + oldScore) + '倍')) return;
+            playerStats[newName] = newScore + oldScore;
+            delete playerStats[oldName];
+            savePlayerStats(playerStats);
+            addLog('🔗 合并名字：' + oldName + ' → ' + newName + '（累计' + (newScore + oldScore >= 0 ? '+' : '') + (newScore + oldScore) + '倍）');
+            showToast('✅ 已合并：' + oldName + ' → ' + newName);
+        }
+
+        function editPlayerScore() {
+            var playerStats = getPlayerStats();
+            var names = Object.keys(playerStats);
+            if (names.length === 0) { alert('暂无玩家数据！'); return; }
+            var nameList = names.map(function (n, i) { return (i + 1) + '. ' + n + ': ' + (playerStats[n] >= 0 ? '+' : '') + playerStats[n] + '倍'; }).join('\n');
+            var name = prompt('📋 当前玩家战绩：\n' + nameList + '\n\n请输入要修改的【玩家名字】：');
+            if (!name || !name.trim()) return;
+            name = name.trim();
+            if (!playerStats.hasOwnProperty(name)) { alert('❌ 找不到玩家：' + name); return; }
+            var oldScore = playerStats[name];
+            var newScore = prompt('玩家 ' + name + ' 当前累计：' + (oldScore >= 0 ? '+' : '') + oldScore + '倍\n\n请输入新的累计值（直接输入数字，如 10 或 -5）：');
+            if (newScore === null) return;
+            newScore = parseInt(newScore);
+            if (isNaN(newScore)) { alert('❌ 请输入有效数字！'); return; }
+            if (!confirm('确认修改？\n\n' + name + ': ' + (oldScore >= 0 ? '+' : '') + oldScore + '倍 → ' + (newScore >= 0 ? '+' : '') + newScore + '倍')) return;
+            playerStats[name] = newScore;
+            savePlayerStats(playerStats);
+            addLog('✏️ 改战绩：' + name + ' 从' + (oldScore >= 0 ? '+' : '') + oldScore + '倍 改为' + (newScore >= 0 ? '+' : '') + newScore + '倍');
+            showToast('✅ 已修改：' + name + ' = ' + (newScore >= 0 ? '+' : '') + newScore + '倍');
+        }
+
+        function deleteHistory(index) {
+            event.stopPropagation();
+            var history = getHistory();
+            if (index < 0 || index >= history.length) return;
+            var h = history[index];
+            if (!confirm('确定删除这条记录并回退战绩吗？\n\n时间：' + h.time + '\n庄家：' + h.banker + '\n净输赢：' + h.net + '倍')) return;
+            if (h.changes) {
+                var playerStats = getPlayerStats();
+                for (var name in h.changes) {
+                    if (h.changes.hasOwnProperty(name) && playerStats.hasOwnProperty(name)) {
+                        playerStats[name] -= h.changes[name];
+                    }
+                }
+                savePlayerStats(playerStats);
+            }
+            history.splice(index, 1);
+            saveHistory(history);
+            addLog('🗑️ 删除记录：' + h.time + ' 庄家' + h.banker + ' 净' + h.net + '倍（已回退战绩）');
+            updateHistoryDisplay();
+            showToast('✅ 已删除并回退战绩');
+        }
+
+        function calculateAndSave() {
+            var input = document.getElementById('input').value.trim();
+            if (!input) { alert('请先粘贴接龙消息！'); return; }
+            var validPlayers = parseJielong(input);
+            if (validPlayers.length === 0) { alert('没有识别到任何参与者，请检查格式！'); return; }
+            if (validPlayers.length < 2) { alert('至少需要2个有数字的玩家！'); return; }
+            if (input === lastSavedInput) { showToast('⚠️ 内容未变化，未重复保存'); return; }
+            var banker = validPlayers[0], bankerInfo = calculatePoint(banker.number);
+            var playerStats = getPlayerStats();
+            var bankerWin = 0, bankerLose = 0, gameData = [], playerResults = {};
+            for (var i = 1; i < validPlayers.length; i++) {
+                var player = validPlayers[i], playerInfo = calculatePoint(player.number);
+                var cmp = compareCards(banker.number, player.number), multiplier = Math.max(bankerInfo.multiplier, playerInfo.multiplier);
+                var playerChange = cmp > 0 ? -multiplier : multiplier;
+                if (cmp > 0) bankerWin += multiplier; else bankerLose += multiplier;
+                gameData.push({ name: player.name, number: player.number, info: playerInfo, win: cmp <= 0, multiplier: multiplier, change: playerChange });
+                playerResults[player.name] = (playerResults[player.name] || 0) + playerChange;
+            }
+            var bankerNet = bankerWin - bankerLose;
+            playerResults[banker.name] = bankerNet;
+
+            var allTotals = {};
+            for (var p in playerStats) if (playerStats.hasOwnProperty(p) && p !== banker.name) allTotals[p] = playerStats[p];
+            for (var p in playerResults) if (playerResults.hasOwnProperty(p) && p !== banker.name) allTotals[p] = (allTotals[p] || 0) + playerResults[p];
+            var sorted = [];
+            for (var p in allTotals) if (allTotals.hasOwnProperty(p)) sorted.push({ name: p, total: allTotals[p] });
+            sorted.sort(function (a, b) { return b.total - a.total; });
+
+            var report = [];
+            report.push("📋 全员累计");
+            for (var j = 0; j < sorted.length; j++) {
+                var s = sorted[j], emoji = s.total > 0 ? "🟢" : (s.total < 0 ? "🔴" : "⚪");
+                report.push(emoji + " " + s.name + ": " + (s.total >= 0 ? "+" : "") + s.total);
+            }
+            document.getElementById('output').value = report.join("\n");
+
+            var detail = [];
+            detail.push("👑 庄家：" + banker.name + " (" + banker.number + " → " + bankerInfo.type + ")");
+            detail.push("────────────────────────────────────────");
+            for (var i = 0; i < gameData.length; i++) {
+                var g = gameData[i], symbol = g.win ? "✅" : "❌", outcome = g.win ? ("闲赢 " + g.multiplier + "倍") : ("庄赢 " + g.multiplier + "倍");
+                var pTotal = (playerStats[g.name] || 0) + g.change;
+                detail.push(symbol + " " + g.name + ": " + g.number + " → " + g.info.type + " | " + outcome + " [累计:" + (pTotal >= 0 ? "+" : "") + pTotal + "]");
+            }
+            detail.push("────────────────────────────────────────");
+            detail.push("📈 庄赢:" + bankerWin + " 庄输:" + bankerLose + " 净:" + (bankerNet >= 0 ? "+" : "") + bankerNet);
+
+            var history = getHistory();
+            history.unshift({ banker: banker.name, bankerNumber: banker.number, players: validPlayers.length, win: bankerWin, lose: bankerLose, net: bankerNet, time: new Date().toLocaleString('zh-CN'), detail: detail.join("\n"), changes: playerResults });
+            saveHistory(history);
+
+            for (var name in playerResults) { if (playerResults.hasOwnProperty(name)) playerStats[name] = (playerStats[name] || 0) + playerResults[name]; }
+            savePlayerStats(playerStats);
+
+            lastSavedInput = input;
+            updateHistoryDisplay();
+            showToast('✅ 统计完成并已保存！');
+        }
+
+        function clearHistory() {
+            if (confirm('确定要清空所有历史记录和玩家战绩吗？')) {
+                localStorage.removeItem('lotteryHistory'); localStorage.removeItem('playerStats'); lastSavedInput = '';
+                addLog('🗑️ 清空了所有历史记录和玩家战绩');
+                updateHistoryDisplay(); showToast('🗑️ 历史已清空！');
+            }
+        }
+
+        function toggleDetail(index) { var items = document.querySelectorAll('.history-item'); if (items[index]) items[index].classList.toggle('expanded'); }
+
+        function updateHistoryDisplay() {
+            var history = getHistory(), totalGames = history.length, totalWin = 0, totalLose = 0;
+            for (var i = 0; i < history.length; i++) { totalWin += history[i].win; totalLose += history[i].lose; }
+            var totalNet = totalWin - totalLose;
+            document.getElementById('totalGames').textContent = totalGames;
+            document.getElementById('totalWin').textContent = totalWin + '倍';
+            document.getElementById('totalLose').textContent = totalLose + '倍';
+            var netEl = document.getElementById('totalNet');
+            if (totalNet > 0) { netEl.textContent = '+' + totalNet + '倍'; netEl.style.color = '#00ff88'; }
+            else if (totalNet < 0) { netEl.textContent = totalNet + '倍'; netEl.style.color = '#ff5555'; }
+            else { netEl.textContent = '0倍'; netEl.style.color = '#ffcc00'; }
+            var listEl = document.getElementById('historyList');
+            if (history.length === 0) { listEl.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">暂无历史记录</div>'; return; }
+            var html = '';
+            for (var i = 0; i < history.length; i++) {
+                var h = history[i], netClass = h.net > 0 ? 'win' : (h.net < 0 ? 'lose' : ''), netText = h.net > 0 ? ('+' + h.net) : h.net;
+                html += '<div class="history-item"><div class="header" onclick="toggleDetail(' + i + ')">';
+                html += '<span class="time">' + h.time + '</span><span class="banker">👑 ' + h.banker + '</span>';
+                html += '<span>' + h.players + '人</span><span class="result ' + netClass + '">净: ' + netText + '倍</span>';
+                html += '<button class="delete-btn" onclick="deleteHistory(' + i + ')">删除</button>';
+                html += '</div><div class="detail">' + (h.detail || '暂无详情') + '</div></div>';
+            }
+            listEl.innerHTML = html;
+        }
+
+        function clearAll() { document.getElementById('input').value = ''; document.getElementById('output').value = ''; }
+        function copyResult() { var output = document.getElementById('output'); if (!output.value) { alert('没有结果可复制！'); return; } output.select(); document.execCommand('copy'); showToast('✅ 已复制到剪贴板！'); }
+        function showToast(msg) { var toast = document.getElementById('toast'); toast.textContent = msg; toast.classList.add('show'); setTimeout(function () { toast.classList.remove('show'); }, 2000); }
+
+        updateHistoryDisplay();
+        updateMemoDisplay();
+    </script>
+</body>
+
+</html>
